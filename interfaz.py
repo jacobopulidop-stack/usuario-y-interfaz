@@ -1,104 +1,66 @@
 import tkinter as tk
-from tkinter import messagebox
-from usuario import Usuario
-from logica_negocio import LogicaNegocio
+from tkinter import ttk, messagebox
 
 
 class VentanaLogin:
-    """Ventana principal de la interfaz de inicio de sesión."""
-
     def __init__(self, raiz: tk.Tk) -> None:
         self.raiz = raiz
-        self.logica = LogicaNegocio()
+        self.raiz.title("Sistema de Login")
+        self.raiz.geometry("350x200")
+        self.raiz.resizable(False, False)
 
         self.var_correo = tk.StringVar()
         self.var_contra = tk.StringVar()
 
-        self.raiz.title("Inicio de sesión")
-        self.raiz.geometry("400x300")
-        self.raiz.resizable(False, False)
-        self.raiz.configure(bg="#f1f4f8")
+        self._construir_interfaz()
 
-        self.construir_interfaz()
+    def _construir_interfaz(self) -> None:
+        marco = ttk.Frame(self.raiz, padding=20)
+        marco.pack(expand=True, fill="both")
 
-    def construir_interfaz(self) -> None:
-        """Construye los controles de la ventana."""
-        marco = tk.Frame(self.raiz, bg="white", padx=30, pady=25)
-        marco.pack(expand=True, fill="both", padx=25, pady=25)
-
-        titulo = tk.Label(
-            marco, text="Iniciar sesión",
-            font=("Arial", 20, "bold"), bg="white", fg="#17365d"
+        lbl_titulo = ttk.Label(
+            marco,
+            text="INICIO DE SESIÓN",
+            font=("Arial", 12, "bold")
         )
-        titulo.pack(pady=(0, 20))
+        lbl_titulo.grid(row=0, column=0, columnspan=2, pady=(0, 15))
 
-        etiqueta_correo = tk.Label(
-            marco, text="Correo electrónico",
-            font=("Arial", 10), bg="white", anchor="w"
+        lbl_correo = ttk.Label(marco, text="Correo Electrónico:")
+        lbl_correo.grid(row=1, column=0, sticky="w", pady=5)
+
+        self.txt_correo = ttk.Entry(marco, textvariable=self.var_correo, width=25)
+        self.txt_correo.grid(row=1, column=1, pady=5, padx=(10, 0))
+
+        lbl_contra = ttk.Label(marco, text="Contraseña:")
+        lbl_contra.grid(row=2, column=0, sticky="w", pady=5)
+
+        self.txt_contra = ttk.Entry(
+            marco,
+            textvariable=self.var_contra,
+            show="*",
+            width=25
         )
-        etiqueta_correo.pack(fill="x")
+        self.txt_contra.grid(row=2, column=1, pady=5, padx=(10, 0))
 
-        self.txt_correo = tk.Entry(
-            marco, textvariable=self.var_correo,
-            font=("Arial", 11), relief="solid", bd=1
+        btn_ingresar = ttk.Button(
+            marco,
+            text="Ingresar",
+            command=self.intentar_ingreso
         )
-        self.txt_correo.pack(fill="x", ipady=6, pady=(5, 12))
-
-        etiqueta_contra = tk.Label(
-            marco, text="Contraseña",
-            font=("Arial", 10), bg="white", anchor="w"
-        )
-        etiqueta_contra.pack(fill="x")
-
-        self.txt_contra = tk.Entry(
-            marco, textvariable=self.var_contra,
-            font=("Arial", 11), show="*", relief="solid", bd=1
-        )
-        self.txt_contra.pack(fill="x", ipady=6, pady=(5, 18))
-
-        boton_ingresar = tk.Button(
-            marco, text="Ingresar",
-            font=("Arial", 11, "bold"),
-            bg="#17365d", fg="white",
-            activebackground="#244d7c", activeforeground="white",
-            cursor="hand2", command=self.intentar_ingreso
-        )
-        boton_ingresar.pack(fill="x", ipady=7)
-
-        self.raiz.bind("<Return>", lambda evento: self.intentar_ingreso())
-        self.txt_correo.focus_set()
+        btn_ingresar.grid(row=3, column=0, columnspan=2, pady=(15, 0))
 
     def intentar_ingreso(self) -> None:
-        """Captura los datos, valida los campos y consulta las credenciales."""
         correo = self.var_correo.get().strip()
-        contrasenia = self.var_contra.get()
+        contrasenia = self.var_contra.get().strip()
 
         if not correo or not contrasenia:
-            messagebox.showwarning(
-                "Campos incompletos",
-                "Por favor, escribe el correo y la contraseña."
-            )
+            messagebox.showwarning("Campos vacíos", "Por favor ingresa correo y contraseña.")
             return
 
-        if "@" not in correo or "." not in correo.split("@")[-1]:
-            messagebox.showwarning(
-                "Correo no válido",
-                "Escribe un correo electrónico válido."
-            )
-            return
+        messagebox.showinfo("Datos capturados", f"Acceso registrado para:\n{correo}")
 
-        usuario_ingresado = Usuario(correo, contrasenia)
 
-        if self.logica.verificar_credenciales(usuario_ingresado):
-            messagebox.showinfo(
-                "Acceso correcto",
-                f"¡Bienvenido!\n{usuario_ingresado.correo}"
-            )
-            self.var_contra.set("")
-        else:
-            messagebox.showerror(
-                "Acceso denegado",
-                "El correo o la contraseña son incorrectos."
-            )
-            self.var_contra.set("")
-            self.txt_contra.focus_set()
+if __name__ == "__main__":
+    raiz = tk.Tk()
+    app = VentanaLogin(raiz)
+    raiz.mainloop()
